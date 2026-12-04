@@ -1,0 +1,20 @@
+services:
+  floci-aws:
+    image: floci/floci:2.6.0
+    container_name: floci-aws
+    ports:
+      - "127.0.0.1:4566:4566"
+    volumes:
+      # floci starts a k3s container per EKS cluster through the host Docker
+      - /var/run/docker.sock:/var/run/docker.sock
+      - floci-aws-data:/app/data
+    environment:
+      - FLOCI_STORAGE_MODE=hybrid
+      - FLOCI_DEFAULT_REGION=eu-central-1
+      - FLOCI_HOSTNAME=floci-aws
+      - FLOCI_TLS_ENABLED=true # Pod Identity needs it, http keeps working on the same port
+      - FLOCI_STORAGE_PRUNE_VOLUMES_ON_DELETE=true # or a destroyed cluster's data comes back in the next one
+    restart: unless-stopped
+
+volumes:
+  floci-aws-data:

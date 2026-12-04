@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - allow-from-gateway.yaml
+patches:
+  - target: { kind: HorizontalPodAutoscaler, name: api }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+  # requests arrive from Cilium's Envoy, which has IPs from the two private subnets
+  - target: { kind: Deployment, name: api }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - { name: TRUSTED_PROXIES, value: "10.0.0.0/17" }
+images:
+  - name: api
+    newName: 000000000000.dkr.ecr.eu-central-1.amazonaws.com/apps/api
+    digest: sha256:4f1c0c5e9a8b7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e

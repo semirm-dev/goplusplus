@@ -247,3 +247,5 @@ Done: `kind delete cluster --name platform`. `kms/` and the state bucket are all
 | V1 | `gitops/platform/kube-prometheus-stack/`, `gitops/platform/loki/values.yaml`, `gitops/platform/alloy/values.yaml`, `gitops/workloads/api/base/servicemonitor.yaml`, `gitops/workloads/api/base/prometheusrule.yaml` |
 | V2 | `gitops/workloads/api/base/deployment-resources.yaml`, `gitops/workloads/api/base/hpa.yaml`, `gitops/workloads/api/base/pdb.yaml`, `gitops/workloads/api/base/deployment.yaml`, `terraform/node_pool.tf` |
 | V3 | `terraform/velero.tf`, `gitops/platform/velero/` |
+
+The same platform on EKS is in [`../platform-aws`](../platform-aws).

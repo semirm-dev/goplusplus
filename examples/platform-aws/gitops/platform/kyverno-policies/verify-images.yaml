@@ -1,0 +1,67 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-api-images
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  webhookTimeoutSeconds: 30
+  rules:
+    # verifyImages skips any image it does not match, so this pins api to the CI registry
+    - name: only-ci-registry
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [api]
+      validate:
+        # Audit until every running image verifies, then Enforce
+        failureAction: Audit
+        message: "Images in api must come from *.dkr.ecr.eu-central-1.amazonaws.com/apps/."
+        pattern:
+          spec:
+            =(initContainers):
+              - image: "*.dkr.ecr.eu-central-1.amazonaws.com/apps/*"
+            =(ephemeralContainers):
+              - image: "*.dkr.ecr.eu-central-1.amazonaws.com/apps/*"
+            containers:
+              - image: "*.dkr.ecr.eu-central-1.amazonaws.com/apps/*"
+    - name: signed-by-api-ci
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [api]
+      verifyImages:
+        - imageReferences:
+            - "*.dkr.ecr.eu-central-1.amazonaws.com/apps/*"
+          # Audit until every running image verifies, then Enforce
+          failureAction: Audit
+          # Kyverno 1.15 refuses mutateDigest: true on Audit. Turn it on with Enforce.
+          mutateDigest: false
+          verifyDigest: true
+          required: true
+          imageRegistryCredentials:
+            providers: [amazon]
+          attestors:
+            - entries:
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subjectRegExp: '^https://github\.com/YOUR_GITHUB_USER/platform/\.github/workflows/platform-api\.yaml@refs/heads/main$'
+                    rekor:
+                      url: https://rekor.sigstore.dev
+          attestations:
+            # Pushed by `cosign attest --type cyclonedx`
+            - type: https://cyclonedx.org/bom
+              attestors:
+                - entries:
+                    - keyless:
+                        issuer: "https://token.actions.githubusercontent.com"
+                        subjectRegExp: '^https://github\.com/YOUR_GITHUB_USER/platform/\.github/workflows/platform-api\.yaml@refs/heads/main$'
+                        rekor:
+                          url: https://rekor.sigstore.dev
+              conditions:
+                - all:
+                    - key: "{{ bomFormat }}"
+                      operator: Equals
+                      value: CycloneDX

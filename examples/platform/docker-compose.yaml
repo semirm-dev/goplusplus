@@ -15,5 +15,19 @@ services:
       - FLOCI_GCP_BASE_URL=http://floci-gcp:4588
     restart: unless-stopped
 
+  floci-ui:
+    image: floci/floci-ui:0.10.0
+    container_name: floci-ui
+    ports:
+      - "127.0.0.1:4500:4500"
+    environment:
+      - FLOCI_CLOUD=gcp
+      - FLOCI_ENDPOINT=http://floci-gcp:4588
+      - FLOCI_GCP_PROJECT=floci-local
+      - FLOCI_GCP_LOCATION=europe-west3
+    depends_on:
+      - floci-gcp
+    restart: unless-stopped
+
 volumes:
   floci-gcp-data:

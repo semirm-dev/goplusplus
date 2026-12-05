@@ -1,3 +1,0 @@
-env: eks
-# the child apps follow the same branch as root-eks.yaml
-targetRevision: env/eks

@@ -1,8 +1,4 @@
-clusterName: platform
 region: eu-central-1
-# Pods can't reach the metadata service (one hop, P3), so it finds the VPC by its tag
-vpcTags:
-  Name: platform-vpc
 enableCertManager: true   # or the chart makes a new webhook certificate on every render
 # Only Services that ask for it, like the Gateway's. No Ingress here.
 enableServiceMutatorWebhook: false

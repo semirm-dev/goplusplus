@@ -1,5 +1,5 @@
 # kind cannot reach Cloud KMS, so the seal stays Shamir and bootstrap.sh unseals by hand
-# after every pod restart. Raft anyway, so kind runs the storage GKE runs.
+# after every pod restart. Raft anyway, so kind runs the storage dev and prod run.
 server:
   ha:
     replicas: 1

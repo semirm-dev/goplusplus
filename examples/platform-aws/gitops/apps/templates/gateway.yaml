@@ -10,19 +10,18 @@ metadata:
     - resources-finalizer.argocd.argoproj.io
 spec:
   project: platform
-  sources:
-    {{- if .Values.tracks.secrets }}
-    # the wildcard Certificate needs cert-manager, so it comes with the secrets track
-    - repoURL: "{{ .Values.repoURL }}"
-      targetRevision: "{{ .Values.targetRevision }}"
-      path: {{ .Values.basePath }}/platform/gateway
-    {{- end }}
-    # the Gateway differs per cluster only in its gatewayClassName
-    - repoURL: "{{ .Values.repoURL }}"
-      targetRevision: "{{ .Values.targetRevision }}"
-      path: {{ .Values.basePath }}/clusters/{{ .Values.env }}
-      directory:
-        include: gateway.yaml
+  # the Gateway and its certificate have other hostnames on every cluster
+  source:
+    repoURL: "{{ .Values.repoURL }}"
+    targetRevision: "{{ .Values.targetRevision }}"
+    path: {{ .Values.basePath }}/clusters/{{ .Values.env }}
+    directory:
+      {{- if .Values.tracks.secrets }}
+      # the Certificate needs cert-manager, so it comes with the secrets track
+      include: "{gateway.yaml,certificate.yaml}"
+      {{- else }}
+      include: gateway.yaml
+      {{- end }}
   destination:
     server: https://kubernetes.default.svc
     namespace: gateway

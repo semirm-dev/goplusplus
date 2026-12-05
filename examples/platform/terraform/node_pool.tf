@@ -1,14 +1,16 @@
 resource "google_container_node_pool" "workers" {
-  name     = "${var.cluster_name}-workers"
-  location = var.zone
-  cluster  = google_container_cluster.primary.name
+  name           = "${var.cluster_name}-workers"
+  location       = var.location
+  node_locations = var.node_zones
+  cluster        = google_container_cluster.primary.name
 
-  # initial_node_count, not node_count: node_count fights the autoscaler on every apply
+  # Per zone. Not node_count: that one fights the autoscaler on every apply
   initial_node_count = 1
 
+  # Per zone too
   autoscaling {
     min_node_count  = 1
-    max_node_count  = 4
+    max_node_count  = var.max_nodes_per_zone
     location_policy = "BALANCED"
   }
 
@@ -23,7 +25,7 @@ resource "google_container_node_pool" "workers" {
   }
 
   node_config {
-    machine_type    = "e2-medium"
+    machine_type    = var.machine_type
     disk_size_gb    = 50
     disk_type       = "pd-balanced"
     service_account = google_service_account.gke_nodes.email

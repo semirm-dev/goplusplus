@@ -1,0 +1,6 @@
+admissionController:
+  rbac:
+    serviceAccount:
+      annotations:
+        # Reads signatures from Artifact Registry (terraform/kyverno.tf)
+        iam.gke.io/gcp-service-account: kyverno@PROJECT_ID.iam.gserviceaccount.com

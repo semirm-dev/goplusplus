@@ -16,7 +16,6 @@ domainFilters:
 
 policy: upsert-only        # sync only after the first plan looks right
 registry: txt
-txtOwnerId: platform-eks   # unique per cluster, never reused
 interval: 1m
 
 serviceAccount:

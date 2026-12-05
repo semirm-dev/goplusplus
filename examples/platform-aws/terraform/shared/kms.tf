@@ -4,9 +4,15 @@ resource "aws_ebs_encryption_by_default" "region" {
   enabled = true
 }
 
+locals {
+  clusters = toset(["platform-dev", "platform-prod"])
+}
+
 # OpenBao unseals itself with this key after a restart. Its backups need it too, so it outlives the cluster.
 resource "aws_kms_key" "openbao_unseal" {
-  description         = "${var.cluster_name} OpenBao unseal"
+  for_each = local.clusters
+
+  description         = "${each.key} OpenBao unseal"
   enable_key_rotation = true
 
   lifecycle {
@@ -15,6 +21,8 @@ resource "aws_kms_key" "openbao_unseal" {
 }
 
 resource "aws_kms_alias" "openbao_unseal" {
-  name          = "alias/${var.cluster_name}-openbao-unseal"
-  target_key_id = aws_kms_key.openbao_unseal.key_id
+  for_each = local.clusters
+
+  name          = "alias/${each.key}-openbao-unseal"
+  target_key_id = aws_kms_key.openbao_unseal[each.key].key_id
 }

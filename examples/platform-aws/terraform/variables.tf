@@ -3,11 +3,6 @@ variable "region" {
   default = "eu-central-1"
 }
 
-variable "cluster_name" {
-  type    = string
-  default = "platform"
-}
-
 variable "emulator" {
   description = "Talk to floci on localhost:4566. false for real AWS."
   type        = bool
@@ -22,4 +17,26 @@ variable "admin_cidr" {
     condition     = var.admin_cidr != "0.0.0.0/0"
     error_message = "admin_cidr must not open the API server to the internet, use $(curl -4 -s ifconfig.me)/32."
   }
+}
+
+# The rest comes from dev.tfvars or prod.tfvars
+variable "cluster_name" {
+  type = string
+}
+
+variable "vpc_cidr" {
+  type = string
+}
+
+variable "zones" {
+  description = "Zones with nodes and a NAT gateway: one node in each to start with"
+  type        = list(string)
+}
+
+variable "instance_type" {
+  type = string
+}
+
+variable "max_nodes_per_zone" {
+  type = number
 }

@@ -1,0 +1,11 @@
+serviceAccount:
+  server:
+    annotations:
+      iam.gke.io/gcp-service-account: velero@PROJECT_ID.iam.gserviceaccount.com
+configuration:
+  backupStorageLocation:
+    - name: default
+      provider: gcp
+      bucket: PROJECT_ID-velero
+      config:
+        serviceAccount: velero@PROJECT_ID.iam.gserviceaccount.com

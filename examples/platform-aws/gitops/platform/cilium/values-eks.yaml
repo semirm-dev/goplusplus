@@ -1,6 +1,6 @@
 # Goes in before the first node, with the Gateway API CRDs before it. eks-up.sh does both:
 #   helm upgrade --install cilium cilium/cilium --version 1.20.5 -n kube-system \
-#     -f cilium.yaml --set k8sServiceHost=<host of the cluster's API endpoint>
+#     -f values-eks.yaml --set k8sServiceHost=<host of the cluster's API endpoint>
 kubeProxyReplacement: true
 k8sServicePort: 443
 
@@ -9,7 +9,7 @@ ipam:
   mode: eni
 eni:
   enabled: true
-  awsEnablePrefixDelegation: true   # 16 IPs per slot instead of one, or a t3.medium stops at 15 pods
+  awsEnablePrefixDelegation: true   # 16 IPs per slot instead of one, or a t3.large stops at 33 pods
 routingMode: native
 
 gatewayAPI:

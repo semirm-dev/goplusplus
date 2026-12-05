@@ -11,7 +11,7 @@ terraform {
 
 # null leaves an attribute unset: real endpoints and Application Default Credentials
 provider "google" {
-  project      = var.project_id
+  project      = local.project_id
   region       = var.region
   access_token = var.emulator ? "floci-local-dummy-token" : null
 

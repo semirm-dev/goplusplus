@@ -1,17 +1,11 @@
-variable "project_id" {
-  type    = string
-  default = "floci-local"
+variable "project" {
+  description = "The projects' common prefix: <project>-dev and <project>-prod"
+  type        = string
 }
 
 variable "region" {
   type    = string
   default = "europe-west3"
-}
-
-variable "zone" {
-  description = "Zonal cluster; use var.region for a regional control plane"
-  type        = string
-  default     = "europe-west3-a"
 }
 
 variable "cluster_name" {
@@ -35,8 +29,45 @@ variable "admin_cidr" {
   }
 }
 
-variable "github_repo" {
-  description = "owner/name of the repository whose workflow pushes images"
+# The rest comes from dev.tfvars or prod.tfvars
+variable "env" {
+  type = string
+}
+
+variable "location" {
+  description = "Where the control plane runs: a zone for one copy, a region for one in each of three zones"
   type        = string
-  default     = "semirm-dev/goplusplus"
+}
+
+variable "node_zones" {
+  description = "One node in each of these zones to start with"
+  type        = list(string)
+}
+
+variable "machine_type" {
+  type = string
+}
+
+variable "max_nodes_per_zone" {
+  type = number
+}
+
+variable "nodes_cidr" {
+  type = string
+}
+
+variable "pods_cidr" {
+  type = string
+}
+
+variable "services_cidr" {
+  type = string
+}
+
+variable "control_plane_cidr" {
+  type = string
+}
+
+locals {
+  project_id = "${var.project}-${var.env}"
 }

@@ -1,0 +1,29 @@
+# Pod Identity gives the openbao service account its role (terraform/openbao.tf), so nothing about it is here
+server:
+  ha:
+    replicas: 1
+    # with one replica a PDB would only block node drains
+    disruptionBudget:
+      enabled: false
+    raft:
+      config: |
+        ui = true
+
+        listener "tcp" {
+          address         = "[::]:8200"
+          cluster_address = "[::]:8201"
+          tls_cert_file   = "/openbao/userconfig/openbao-tls/tls.crt"
+          tls_key_file    = "/openbao/userconfig/openbao-tls/tls.key"
+        }
+
+        storage "raft" {
+          path = "/openbao/data"
+        }
+
+        # Node upgrades restart pods; KMS unseals them without a human
+        seal "awskms" {
+          region     = "eu-central-1"
+          kms_key_id = "alias/platform-prod-openbao-unseal"
+        }
+
+        service_registration "kubernetes" {}

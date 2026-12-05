@@ -19,19 +19,19 @@ resource "google_compute_network" "vpc" {
 
 resource "google_compute_subnetwork" "gke_subnet" {
   name                     = "${var.cluster_name}-private-subnet"
-  ip_cidr_range            = "10.0.0.0/20" # nodes
+  ip_cidr_range            = var.nodes_cidr
   region                   = var.region
   network                  = google_compute_network.vpc.id
   private_ip_google_access = true # Artifact Registry and Google APIs without NAT
 
   secondary_ip_range {
     range_name    = "k8s-pods"
-    ip_cidr_range = "10.16.0.0/14" # a /24 per node, room for 1024 nodes
+    ip_cidr_range = var.pods_cidr # a /24 per node, a /14 has room for 1024 nodes
   }
 
   secondary_ip_range {
     range_name    = "k8s-services"
-    ip_cidr_range = "10.20.0.0/20"
+    ip_cidr_range = var.services_cidr
   }
 }
 

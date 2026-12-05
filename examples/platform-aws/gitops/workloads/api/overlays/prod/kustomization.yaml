@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../eks
+patches:
+  # requests arrive from Cilium's Envoy, which has IPs from prod's two private subnets
+  - target: { kind: Deployment, name: api }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - { name: TRUSTED_PROXIES, value: "10.1.0.0/17" }

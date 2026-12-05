@@ -8,13 +8,12 @@ spec:
   project: bootstrap
   source:
     repoURL: https://github.com/semirm-dev/goplusplus.git
-    # GKE follows env/gke, kind follows main. Promote by fast-forwarding env/gke
-    # to a commit already green on kind.
-    targetRevision: env/gke
+    # prod follows env/prod. Promote with a PR from env/dev, once it's green on dev.
+    targetRevision: env/prod
     path: examples/platform/gitops/apps
     helm:
       valueFiles:
-        - values-gke.yaml
+        - values-prod.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

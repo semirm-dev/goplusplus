@@ -17,6 +17,9 @@ spec:
       helm:
         valueFiles:
           - $values/{{ .Values.basePath }}/platform/kyverno/values.yaml
+          {{- if ne .Values.env "kind" }}
+          - $values/{{ .Values.basePath }}/clusters/{{ .Values.env }}/kyverno.yaml
+          {{- end }}
     - repoURL: "{{ .Values.repoURL }}"
       targetRevision: "{{ .Values.targetRevision }}"
       ref: values

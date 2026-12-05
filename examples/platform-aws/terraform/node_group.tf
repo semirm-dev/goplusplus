@@ -8,7 +8,7 @@ resource "aws_launch_template" "workers" {
     http_put_response_hop_limit = 1
   }
 
-  # The default is 17 pods on a t3.medium, too few for this platform
+  # The default is 35 pods on a t3.large, too few for this platform
   user_data = base64encode(<<-EOT
     MIME-Version: 1.0
     Content-Type: multipart/mixed; boundary="BOUNDARY"
@@ -40,13 +40,13 @@ resource "aws_launch_template" "workers" {
 
 # One group per zone: a disk stays in its zone, so the autoscaler must be able to add a node there
 resource "aws_eks_node_group" "workers" {
-  for_each = aws_subnet.private
+  for_each = toset(var.zones)
 
   cluster_name    = aws_eks_cluster.primary.name
   node_group_name = "${var.cluster_name}-workers-${each.key}"
   node_role_arn   = aws_iam_role.node.arn
-  subnet_ids      = [each.value.id]
-  instance_types  = ["t3.medium"]
+  subnet_ids      = [aws_subnet.private[each.key].id]
+  instance_types  = [var.instance_type]
 
   launch_template {
     id      = aws_launch_template.workers.id
@@ -56,7 +56,7 @@ resource "aws_eks_node_group" "workers" {
   scaling_config {
     min_size     = 1
     desired_size = 1
-    max_size     = 2
+    max_size     = var.max_nodes_per_zone
   }
 
   update_config {

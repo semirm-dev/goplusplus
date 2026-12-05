@@ -5,7 +5,10 @@ server:
     annotations:
       iam.gke.io/gcp-service-account: openbao@PROJECT_ID.iam.gserviceaccount.com
   ha:
-    replicas: 3
+    replicas: 1
+    # with one replica a PDB would only block node drains
+    disruptionBudget:
+      enabled: false
     raft:
       config: |
         ui = true
@@ -19,19 +22,6 @@ server:
 
         storage "raft" {
           path = "/openbao/data"
-          # openbao-1 and -2 join whichever of these is the leader, no manual join
-          retry_join {
-            leader_api_addr     = "https://openbao-0.openbao-internal:8200"
-            leader_ca_cert_file = "/openbao/userconfig/openbao-tls/ca.crt"
-          }
-          retry_join {
-            leader_api_addr     = "https://openbao-1.openbao-internal:8200"
-            leader_ca_cert_file = "/openbao/userconfig/openbao-tls/ca.crt"
-          }
-          retry_join {
-            leader_api_addr     = "https://openbao-2.openbao-internal:8200"
-            leader_ca_cert_file = "/openbao/userconfig/openbao-tls/ca.crt"
-          }
         }
 
         # Node upgrades restart pods; Cloud KMS unseals them without a human

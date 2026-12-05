@@ -15,7 +15,7 @@ spec:
     targetRevision: "{{ .Values.targetRevision }}"
     path: {{ .Values.basePath }}/platform/kyverno-policies
     {{- if eq .Values.env "kind" }}
-    # kind runs the unsigned api:dev from `kind load`, so verification is GKE only
+    # kind runs the unsigned api:dev from `kind load`, so it skips verification
     directory:
       exclude: verify-images.yaml
     {{- end }}

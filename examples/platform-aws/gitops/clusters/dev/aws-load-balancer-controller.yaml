@@ -1,0 +1,4 @@
+clusterName: platform-dev
+# Pods can't reach the metadata service (one hop, P3), so it finds the VPC by its tag
+vpcTags:
+  Name: platform-dev-vpc

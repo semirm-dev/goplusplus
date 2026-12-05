@@ -10,7 +10,7 @@ services:
       - floci-gcp-data:/app/data
     environment:
       - FLOCI_GCP_STORAGE_MODE=hybrid
-      - FLOCI_GCP_DEFAULT_PROJECT_ID=floci-local
+      - FLOCI_GCP_DEFAULT_PROJECT_ID=floci-dev
       - FLOCI_GCP_HOSTNAME=floci-gcp
       - FLOCI_GCP_BASE_URL=http://floci-gcp:4588
     restart: unless-stopped
@@ -23,7 +23,7 @@ services:
     environment:
       - FLOCI_CLOUD=gcp
       - FLOCI_ENDPOINT=http://floci-gcp:4588
-      - FLOCI_GCP_PROJECT=floci-local
+      - FLOCI_GCP_PROJECT=floci-dev
       - FLOCI_GCP_LOCATION=europe-west3
     depends_on:
       - floci-gcp

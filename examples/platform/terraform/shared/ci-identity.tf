@@ -1,6 +1,8 @@
 # STS and IAM Credentials do the token exchange at run time
-resource "google_project_service" "ci_apis" {
+resource "google_project_service" "apis" {
   for_each = toset([
+    "artifactregistry.googleapis.com",
+    "iam.googleapis.com",
     "sts.googleapis.com",
     "iamcredentials.googleapis.com",
   ])
@@ -26,6 +28,8 @@ resource "google_iam_workload_identity_pool" "github" {
   project                   = var.project_id
   workload_identity_pool_id = "github"
   display_name              = "GitHub Actions"
+
+  depends_on = [google_project_service.apis]
 }
 
 resource "google_iam_workload_identity_pool_provider" "github" {
@@ -57,6 +61,8 @@ resource "google_service_account" "ci" {
   project      = var.project_id
   account_id   = "api-ci"
   display_name = "api CI image pusher"
+
+  depends_on = [google_project_service.apis]
 }
 
 # writer on this one repository, not on the project

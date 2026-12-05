@@ -1,0 +1,7 @@
+cluster_name = "platform-dev"
+vpc_cidr     = "10.0.0.0/16"
+
+# one node and one NAT gateway, in one zone
+zones              = ["a"]
+instance_type      = "t3.xlarge"
+max_nodes_per_zone = 1

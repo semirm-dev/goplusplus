@@ -3,11 +3,6 @@ variable "region" {
   default = "eu-central-1"
 }
 
-variable "cluster_name" {
-  type    = string
-  default = "platform"
-}
-
 variable "emulator" {
   description = "Talk to floci on localhost:4566. false for real AWS."
   type        = bool

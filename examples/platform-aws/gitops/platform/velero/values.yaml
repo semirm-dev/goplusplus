@@ -1,4 +1,3 @@
-# Replace ACCOUNT_ID with the AWS account id
 initContainers:
   - name: velero-plugin-for-aws
     image: velero/velero-plugin-for-aws:v1.12.2
@@ -10,13 +9,6 @@ credentials:
 serviceAccount:
   server:
     name: velero   # terraform/velero.tf gives this service account its role
-configuration:
-  backupStorageLocation:
-    - name: default
-      provider: aws
-      bucket: ACCOUNT_ID-velero
-      config:
-        region: eu-west-1
 # The hook's bitnami/kubectl image no longer exists, and Argo CD applies the CRDs anyway
 upgradeCRDs: false
 # EBS snapshots cannot be restored on kind. File-system backup copies the bytes to S3.

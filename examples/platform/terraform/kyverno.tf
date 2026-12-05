@@ -5,11 +5,11 @@ resource "google_service_account" "kyverno" {
   display_name = "Kyverno image verification"
 }
 
-# reader on this one repository, not on the project
+# reader on this one repository, not on the project. It's in the prod project, see shared/
 resource "google_artifact_registry_repository_iam_member" "kyverno_reader" {
-  project    = var.project_id
-  location   = google_artifact_registry_repository.apps.location
-  repository = google_artifact_registry_repository.apps.name
+  project    = "${var.project}-prod"
+  location   = var.region
+  repository = "apps"
   role       = "roles/artifactregistry.reader"
   member     = google_service_account.kyverno.member
 }
@@ -18,5 +18,5 @@ resource "google_artifact_registry_repository_iam_member" "kyverno_reader" {
 resource "google_service_account_iam_member" "kyverno_wi" {
   service_account_id = google_service_account.kyverno.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${var.project_id}.svc.id.goog[kyverno/kyverno-admission-controller]"
+  member             = "serviceAccount:${local.project_id}.svc.id.goog[kyverno/kyverno-admission-controller]"
 }

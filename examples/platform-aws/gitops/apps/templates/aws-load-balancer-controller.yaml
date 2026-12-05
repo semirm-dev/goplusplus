@@ -1,5 +1,5 @@
-{{- if and (eq .Values.env "eks") .Values.tracks.gateway }}
-# EKS only: creates the NLB in front of the Gateway. Wave 1, its webhook certificate needs cert-manager
+{{- if and (ne .Values.env "kind") .Values.tracks.gateway }}
+# Not on kind: creates the NLB in front of the Gateway. Wave 1, its webhook certificate needs cert-manager
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -18,6 +18,7 @@ spec:
       helm:
         valueFiles:
           - $values/{{ .Values.basePath }}/platform/aws-load-balancer-controller/values.yaml
+          - $values/{{ .Values.basePath }}/clusters/{{ .Values.env }}/aws-load-balancer-controller.yaml
     - repoURL: "{{ .Values.repoURL }}"
       targetRevision: "{{ .Values.targetRevision }}"
       ref: values

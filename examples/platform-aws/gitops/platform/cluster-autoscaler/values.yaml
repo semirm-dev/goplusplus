@@ -1,6 +1,4 @@
 fullnameOverride: cluster-autoscaler
-autoDiscovery:
-  clusterName: platform   # finds the node groups by the tags EKS puts on them
 awsRegion: eu-central-1
 image:
   tag: v1.36.2            # the cluster's minor version, not the chart's default

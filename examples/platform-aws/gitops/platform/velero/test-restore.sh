@@ -14,7 +14,7 @@ aws sts assume-role --role-session-name restore-test \
 kind create cluster --name restore-test
 velero install --wait --provider aws \
   --plugins velero/velero-plugin-for-aws:v1.12.2 \
-  --bucket "${account}-velero" \
+  --bucket "${account}-velero-platform-prod" \
   --backup-location-config region=eu-west-1 \
   --secret-file "$creds" \
   --use-node-agent --use-volume-snapshots=false

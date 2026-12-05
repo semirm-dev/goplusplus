@@ -10,7 +10,7 @@ spec:
     name: platform-internal-ca
   dnsNames:
     - openbao.openbao.svc                   # what ESO calls
-    - "*.openbao-internal"                  # raft retry_join between pods
+    - "*.openbao-internal"                  # the pods by name, for raft
     - "*.openbao-internal.openbao.svc"
   ipAddresses:
     - 127.0.0.1                             # the readiness probe and bootstrap.sh

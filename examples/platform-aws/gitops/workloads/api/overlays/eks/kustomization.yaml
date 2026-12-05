@@ -3,19 +3,6 @@ kind: Kustomization
 resources:
   - ../../base
   - allow-from-gateway.yaml
-patches:
-  - target: { kind: HorizontalPodAutoscaler, name: api }
-    patch: |-
-      - op: replace
-        path: /spec/minReplicas
-        value: 3
-  # requests arrive from Cilium's Envoy, which has IPs from the two private subnets
-  - target: { kind: Deployment, name: api }
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/env
-        value:
-          - { name: TRUSTED_PROXIES, value: "10.0.0.0/17" }
 images:
   - name: api
     newName: 000000000000.dkr.ecr.eu-central-1.amazonaws.com/apps/api

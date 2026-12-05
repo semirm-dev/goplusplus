@@ -2,13 +2,17 @@ data "aws_caller_identity" "current" {}
 
 # Not in the cluster's region: a backup must outlive the region the cluster runs in
 resource "aws_s3_bucket" "velero" {
+  for_each = local.clusters
+
   region = "eu-west-1"
-  bucket = "${data.aws_caller_identity.current.account_id}-velero"
+  bucket = "${data.aws_caller_identity.current.account_id}-velero-${each.key}"
 }
 
 resource "aws_s3_bucket_public_access_block" "velero" {
-  region = aws_s3_bucket.velero.region
-  bucket = aws_s3_bucket.velero.id
+  for_each = aws_s3_bucket.velero
+
+  region = each.value.region
+  bucket = each.value.id
 
   block_public_acls       = true
   block_public_policy     = true
@@ -18,8 +22,10 @@ resource "aws_s3_bucket_public_access_block" "velero" {
 
 # Velero must delete expired backups, so versioning is what survives a deletion
 resource "aws_s3_bucket_versioning" "velero" {
-  region = aws_s3_bucket.velero.region
-  bucket = aws_s3_bucket.velero.id
+  for_each = aws_s3_bucket.velero
+
+  region = each.value.region
+  bucket = each.value.id
 
   versioning_configuration {
     status = "Enabled"
@@ -27,8 +33,10 @@ resource "aws_s3_bucket_versioning" "velero" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "velero" {
-  region = aws_s3_bucket.velero.region
-  bucket = aws_s3_bucket.velero.id
+  for_each = aws_s3_bucket.velero
+
+  region = each.value.region
+  bucket = each.value.id
 
   rule {
     id     = "expire-deleted-backups"
@@ -48,7 +56,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "velero" {
   depends_on = [aws_s3_bucket_versioning.velero]
 }
 
-# For the restore test on kind: reads backups, writes only the logs of its own restores.
+# For the restore test on kind: reads prod's backups, writes only the logs of its own restores.
 # Assumed for an hour, so no access key is ever created.
 resource "aws_iam_role" "restore_test" {
   name = "velero-restore-test"
@@ -73,17 +81,17 @@ resource "aws_iam_role_policy" "restore_test" {
       {
         Effect   = "Allow"
         Action   = "s3:ListBucket"
-        Resource = aws_s3_bucket.velero.arn
+        Resource = aws_s3_bucket.velero["platform-prod"].arn
       },
       {
         Effect   = "Allow"
         Action   = "s3:GetObject"
-        Resource = "${aws_s3_bucket.velero.arn}/*"
+        Resource = "${aws_s3_bucket.velero["platform-prod"].arn}/*"
       },
       {
         Effect   = "Allow"
         Action   = "s3:PutObject"
-        Resource = "${aws_s3_bucket.velero.arn}/restores/*"
+        Resource = "${aws_s3_bucket.velero["platform-prod"].arn}/restores/*"
       },
     ]
   })

@@ -1,4 +1,4 @@
-# Shared by both clusters. The seal and the replica count differ, so clusters/<env>/openbao.yaml
+# Shared by all clusters. The seal differs, so clusters/<env>/openbao.yaml
 # carries the server config.
 global:
   tlsDisable: false   # https for clients, probes and the in-pod CLI

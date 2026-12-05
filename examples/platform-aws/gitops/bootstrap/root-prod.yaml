@@ -8,13 +8,12 @@ spec:
   project: bootstrap
   source:
     repoURL: https://github.com/YOUR_GITHUB_USER/platform.git
-    # EKS follows env/eks, kind follows main. Promote by fast-forwarding env/eks
-    # to a commit already green on kind.
-    targetRevision: env/eks
+    # prod follows env/prod. Promote with a PR from env/dev, once it's green on dev.
+    targetRevision: env/prod
     path: gitops/apps
     helm:
       valueFiles:
-        - values-eks.yaml
+        - values-prod.yaml
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

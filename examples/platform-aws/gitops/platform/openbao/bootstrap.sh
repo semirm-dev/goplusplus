@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run once by hand when openbao-0 is Running but not Ready: bootstrap.sh kind|eks
+# Run once by hand when openbao-0 is Running but not Ready: bootstrap.sh kind|dev|prod
 # The keys are printed once and never written to the working directory or Git.
 set -euo pipefail
 
-env=${1:?usage: bootstrap.sh kind|eks}
+env=${1:?usage: bootstrap.sh kind|dev|prod}
 bao() { kubectl -n openbao exec -i openbao-0 -- env BAO_TOKEN="${BAO_TOKEN:-}" bao "$@"; }
 
 umask 077
@@ -11,13 +11,13 @@ init=$(mktemp)
 trap 'shred -u "$init" 2>/dev/null || rm -f "$init"' EXIT
 
 case $env in
-  eks)
+  dev|prod)
     # KMS unseals. The recovery keys only authorize operations such as generate-root.
     bao operator init -recovery-shares=5 -recovery-threshold=3 -format=json > "$init" ;;
   kind)
     bao operator init -key-shares=5 -key-threshold=3 -format=json > "$init"
     for i in 0 1 2; do bao operator unseal "$(jq -r ".unseal_keys_b64[$i]" "$init")" > /dev/null; done ;;
-  *) echo "usage: bootstrap.sh kind|eks" >&2; exit 1 ;;
+  *) echo "usage: bootstrap.sh kind|dev|prod" >&2; exit 1 ;;
 esac
 
 echo "Move these keys to a password manager now. This is the only copy:" >&2
@@ -36,8 +36,9 @@ printf %s "$AM_SLACK" | bao kv put -mount=platform alertmanager slack-webhook-ur
 read -rp "Grafana admin user: " GRAFANA_USER
 read -rsp "Grafana admin password: " GRAFANA_PASSWORD && echo
 printf %s "$GRAFANA_PASSWORD" | bao kv put -mount=platform grafana admin-user="$GRAFANA_USER" admin-password=-
-read -rsp "Argo CD Dex GitHub client secret: " DEX_SECRET && echo
-printf %s "$DEX_SECRET" | bao kv put -mount=platform argocd dex-github-client-secret=-
+read -rp "Argo CD GitHub OAuth client ID: " DEX_ID
+read -rsp "Argo CD GitHub OAuth client secret: " DEX_SECRET && echo
+printf %s "$DEX_SECRET" | bao kv put -mount=platform argocd dex-github-client-id="$DEX_ID" dex-github-client-secret=-
 
 bao auth enable kubernetes
 bao write auth/kubernetes/config kubernetes_host=https://kubernetes.default.svc
@@ -50,8 +51,6 @@ bao write auth/kubernetes/role/eso \
   bound_service_account_names=external-secrets \
   bound_service_account_namespaces=external-secrets \
   policies=eso-read ttl=1h
-
-[ "$env" = eks ] && bao operator raft list-peers   # openbao-1 and -2 joined on their own
 
 # Nothing needs root from here on. Regenerate one with the keys above: bao operator generate-root
 bao token revoke -self

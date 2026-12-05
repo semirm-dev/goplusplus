@@ -1,12 +1,12 @@
 # Created by the kms/ root, only looked up here
 data "google_kms_crypto_key" "gke_secrets_key" {
   name     = "${var.cluster_name}-secrets-key"
-  key_ring = "projects/${var.project_id}/locations/${var.region}/keyRings/${var.cluster_name}-keyring"
+  key_ring = "projects/${local.project_id}/locations/${var.region}/keyRings/${var.cluster_name}-keyring"
 }
 
 resource "google_container_cluster" "primary" {
   name     = var.cluster_name
-  location = var.zone
+  location = var.location
 
   network    = google_compute_network.vpc.id
   subnetwork = google_compute_subnetwork.gke_subnet.id
@@ -29,7 +29,7 @@ resource "google_container_cluster" "primary" {
   private_cluster_config {
     enable_private_nodes    = true
     enable_private_endpoint = false
-    master_ipv4_cidr_block  = "172.16.0.0/28"
+    master_ipv4_cidr_block  = var.control_plane_cidr
   }
 
   master_authorized_networks_config {
@@ -40,7 +40,7 @@ resource "google_container_cluster" "primary" {
   }
 
   workload_identity_config {
-    workload_pool = "${var.project_id}.svc.id.goog"
+    workload_pool = "${local.project_id}.svc.id.goog"
   }
 
   database_encryption {
@@ -81,4 +81,8 @@ resource "google_compute_firewall" "control_plane_webhooks" {
     protocol = "tcp"
     ports    = ["8080", "9443"]
   }
+}
+
+output "location" {
+  value = google_container_cluster.primary.location
 }

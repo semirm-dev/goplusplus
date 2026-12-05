@@ -34,7 +34,7 @@ resource "aws_eks_cluster" "primary" {
   }
 
   kubernetes_network_config {
-    service_ipv4_cidr = "172.20.0.0/16" # outside the VPC's 10.0.0.0/16
+    service_ipv4_cidr = "172.20.0.0/16" # outside both VPCs
   }
 
   encryption_config {

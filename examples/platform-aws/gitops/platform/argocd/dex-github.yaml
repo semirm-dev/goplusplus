@@ -17,6 +17,10 @@ spec:
         labels:
           app.kubernetes.io/part-of: argocd
   data:
+    - secretKey: clientID
+      remoteRef:
+        key: argocd
+        property: dex-github-client-id
     - secretKey: clientSecret
       remoteRef:
         key: argocd

@@ -1,6 +1,6 @@
 variable "project_id" {
-  type    = string
-  default = "floci-local"
+  description = "The environment's project, e.g. floci-dev"
+  type        = string
 }
 
 variable "region" {

@@ -1,0 +1,2 @@
+autoDiscovery:
+  clusterName: platform-prod   # finds the node groups by the tags EKS puts on them

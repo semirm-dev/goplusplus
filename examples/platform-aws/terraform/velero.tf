@@ -1,6 +1,6 @@
 # The bucket is in shared/, so destroying the cluster can't take the backups with it
 locals {
-  velero_bucket_arn = "arn:aws:s3:::${data.aws_caller_identity.current.account_id}-velero"
+  velero_bucket_arn = "arn:aws:s3:::${data.aws_caller_identity.current.account_id}-velero-${var.cluster_name}"
 }
 
 resource "aws_iam_role" "velero" {

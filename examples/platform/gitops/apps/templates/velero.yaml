@@ -1,5 +1,5 @@
-{{- if and (eq .Values.env "gke") .Values.tracks.backups }}
-# GKE only: it reaches GCS through Workload Identity
+{{- if and (ne .Values.env "kind") .Values.tracks.backups }}
+# Not on kind: it reaches GCS through Workload Identity
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -18,6 +18,7 @@ spec:
       helm:
         valueFiles:
           - $values/{{ .Values.basePath }}/platform/velero/values.yaml
+          - $values/{{ .Values.basePath }}/clusters/{{ .Values.env }}/velero.yaml
     - repoURL: "{{ .Values.repoURL }}"
       targetRevision: "{{ .Values.targetRevision }}"
       ref: values

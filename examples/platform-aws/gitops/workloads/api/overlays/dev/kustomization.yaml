@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../eks
+patches:
+  - target: { kind: HTTPRoute, name: api }
+    patch: |-
+      - op: replace
+        path: /spec/hostnames
+        value: [api.dev.example.com]
+  - target: { kind: HorizontalPodAutoscaler, name: api }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+  # with one replica a PDB would only block node drains
+  - patch: |-
+      $patch: delete
+      apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata:
+        name: api
+        namespace: api
+  # requests arrive from Cilium's Envoy, which has IPs from dev's two private subnets
+  - target: { kind: Deployment, name: api }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env
+        value:
+          - { name: TRUSTED_PROXIES, value: "10.0.0.0/17" }

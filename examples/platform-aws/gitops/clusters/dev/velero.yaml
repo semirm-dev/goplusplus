@@ -1,0 +1,7 @@
+configuration:
+  backupStorageLocation:
+    - name: default
+      provider: aws
+      bucket: ACCOUNT_ID-velero-platform-dev
+      config:
+        region: eu-west-1   # the bucket's region, not the cluster's

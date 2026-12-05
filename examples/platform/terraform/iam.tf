@@ -6,13 +6,14 @@ resource "google_service_account" "gke_nodes" {
 
 # Logs and metrics, the minimum a node needs
 resource "google_project_iam_member" "node_default_role" {
-  project = var.project_id
+  project = local.project_id
   role    = "roles/container.defaultNodeServiceAccount"
   member  = "serviceAccount:${google_service_account.gke_nodes.email}"
 }
 
+# The registry is in the prod project, for both environments
 resource "google_project_iam_member" "node_artifact_reader" {
-  project = var.project_id
+  project = "${var.project}-prod"
   role    = "roles/artifactregistry.reader"
   member  = "serviceAccount:${google_service_account.gke_nodes.email}"
 }

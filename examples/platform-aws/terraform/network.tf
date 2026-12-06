@@ -9,8 +9,8 @@ resource "aws_vpc" "vpc" {
 # Pods get their IPs from here too, so the private ranges are large.
 resource "aws_subnet" "private" {
   for_each = {
-    a = cidrsubnet(var.vpc_cidr, 2, 0) # 10.0.0.0/18 in dev
-    b = cidrsubnet(var.vpc_cidr, 2, 1) # 10.0.64.0/18
+    a = cidrsubnet(var.vpc_cidr, 2, 0) # 10.10.0.0/21 in dev
+    b = cidrsubnet(var.vpc_cidr, 2, 1) # 10.10.8.0/21
   }
 
   vpc_id            = aws_vpc.vpc.id
@@ -26,8 +26,8 @@ resource "aws_subnet" "private" {
 # Only NAT gateways and public load balancers live here, never a node
 resource "aws_subnet" "public" {
   for_each = {
-    a = cidrsubnet(var.vpc_cidr, 8, 128) # 10.0.128.0/24 in dev
-    b = cidrsubnet(var.vpc_cidr, 8, 129) # 10.0.129.0/24
+    a = cidrsubnet(var.vpc_cidr, 6, 48) # 10.10.24.0/25 in dev
+    b = cidrsubnet(var.vpc_cidr, 6, 49) # 10.10.24.128/25
   }
 
   vpc_id            = aws_vpc.vpc.id

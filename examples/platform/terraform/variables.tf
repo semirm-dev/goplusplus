@@ -54,10 +54,6 @@ variable "services_cidr" {
   type = string
 }
 
-variable "control_plane_cidr" {
-  type = string
-}
-
 locals {
   project_id = "${var.project}-${var.env}"
 }

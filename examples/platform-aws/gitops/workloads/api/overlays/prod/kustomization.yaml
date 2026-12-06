@@ -9,4 +9,4 @@ patches:
       - op: add
         path: /spec/template/spec/containers/0/env
         value:
-          - { name: TRUSTED_PROXIES, value: "10.1.0.0/17" }
+          - { name: TRUSTED_PROXIES, value: "10.20.0.0/20" }

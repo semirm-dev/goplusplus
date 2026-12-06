@@ -35,11 +35,11 @@ resource "google_container_cluster" "primary" {
     cluster_secondary_range_name  = "k8s-pods"
     services_secondary_range_name = "k8s-services"
   }
+  default_max_pods_per_node = 64 # a /25 of Pod IPs per node
 
   private_cluster_config {
     enable_private_nodes    = true
     enable_private_endpoint = true
-    master_ipv4_cidr_block  = var.control_plane_cidr
   }
 
   # kubectl goes through the DNS endpoint, and Google checks your IAM login on every request
@@ -93,7 +93,7 @@ resource "google_compute_firewall" "control_plane_webhooks" {
   name          = "${var.cluster_name}-control-plane-webhooks"
   network       = google_compute_network.vpc.id
   direction     = "INGRESS"
-  source_ranges = [google_container_cluster.primary.private_cluster_config[0].master_ipv4_cidr_block]
+  source_ranges = [var.nodes_cidr] # the control plane has its address there
 
   allow {
     protocol = "tcp"

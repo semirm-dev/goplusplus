@@ -26,7 +26,7 @@ resource "google_compute_subnetwork" "gke_subnet" {
 
   secondary_ip_range {
     range_name    = "k8s-pods"
-    ip_cidr_range = var.pods_cidr # a /24 per node, a /14 has room for 1024 nodes
+    ip_cidr_range = var.pods_cidr # a /25 per node, a /20 has room for 32 nodes
   }
 
   secondary_ip_range {

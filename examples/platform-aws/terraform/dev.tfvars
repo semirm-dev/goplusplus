@@ -1,5 +1,5 @@
 cluster_name = "platform-dev"
-vpc_cidr     = "10.0.0.0/16"
+vpc_cidr     = "10.10.0.0/19"
 
 # one node and one NAT gateway, in one zone
 zones              = ["a"]

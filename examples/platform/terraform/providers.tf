@@ -23,4 +23,11 @@ provider "google" {
   resource_manager_custom_endpoint       = var.emulator ? "http://localhost:4588/" : null
   cloud_billing_custom_endpoint          = var.emulator ? "http://localhost:4588/" : null
   kms_custom_endpoint                    = var.emulator ? "http://localhost:4588/v1/" : null
+
+  # On every resource that takes labels, so billing and the console can filter by them
+  default_labels = {
+    env        = var.env
+    platform   = var.cluster_name
+    managed-by = "terraform"
+  }
 }

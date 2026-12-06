@@ -33,6 +33,13 @@ resource "google_compute_subnetwork" "gke_subnet" {
     range_name    = "k8s-services"
     ip_cidr_range = var.services_cidr
   }
+
+  # Flow logs: a sample of the connections to and from every VM, for when something looks wrong
+  log_config {
+    aggregation_interval = "INTERVAL_5_SEC"
+    flow_sampling        = 0.1 # billed per GB, raise it while you investigate
+    metadata             = "INCLUDE_ALL_METADATA"
+  }
 }
 
 # Outbound internet for private nodes. floci-gcp answers 501 for both.
@@ -52,4 +59,21 @@ resource "google_compute_router_nat" "nat" {
   region                             = var.region
   nat_ip_allocate_option             = "AUTO_ONLY"
   source_subnetwork_ip_ranges_to_nat = "ALL_SUBNETWORKS_ALL_IP_RANGES"
+}
+
+# GCP already drops what no rule allows, but that implied rule logs nothing. This one does.
+resource "google_compute_firewall" "deny_all_ingress" {
+  name          = "${var.cluster_name}-deny-all-ingress"
+  network       = google_compute_network.vpc.id
+  direction     = "INGRESS"
+  priority      = 65534
+  source_ranges = ["0.0.0.0/0"]
+
+  deny {
+    protocol = "all"
+  }
+
+  log_config {
+    metadata = "INCLUDE_ALL_METADATA"
+  }
 }

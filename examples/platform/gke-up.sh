@@ -29,11 +29,10 @@ fi
   && terraform apply -auto-approve -var "project_id=${project_id}" -var emulator=false)
 (cd terraform && terraform init -reconfigure -input=false \
   -backend-config="bucket=${project_id}-tfstate" -backend-config=prefix=platform > /dev/null \
-  && terraform apply -auto-approve -var-file="${env}.tfvars" -var "project=${PROJECT}" \
-    -var emulator=false -var "admin_cidr=$(curl -s ifconfig.me)/32")
+  && terraform apply -auto-approve -var-file="${env}.tfvars" -var "project=${PROJECT}" -var emulator=false)
 
 location=$(terraform -chdir=terraform output -raw location)
-gcloud container clusters get-credentials platform --location "$location" --project "$project_id"
+gcloud container clusters get-credentials platform --location "$location" --project "$project_id" --dns-endpoint
 kubectl config delete-context "platform-${env}" > /dev/null 2>&1 || true   # from the last time
 kubectl config rename-context "gke_${project_id}_${location}_platform" "platform-${env}"
 

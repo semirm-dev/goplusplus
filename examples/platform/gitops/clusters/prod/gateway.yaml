@@ -21,3 +21,17 @@ spec:
           selector:
             matchLabels:
               public-gateway: "true"
+---
+# TLS 1.2 or newer, with the policy Terraform created in P3
+apiVersion: networking.gke.io/v1
+kind: GCPGatewayPolicy
+metadata:
+  name: public
+  namespace: gateway
+spec:
+  default:
+    sslPolicy: platform-tls12
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: public

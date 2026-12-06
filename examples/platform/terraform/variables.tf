@@ -14,19 +14,9 @@ variable "cluster_name" {
 }
 
 variable "emulator" {
-  description = "Skip what floci-gcp does not implement (Cloud Router/NAT, KMS key IAM). false for real GCP."
+  description = "Skip what floci-gcp does not implement (Cloud Router/NAT, SSL policy, KMS key IAM). false for real GCP."
   type        = bool
   default     = true
-}
-
-variable "admin_cidr" {
-  description = "Only this CIDR reaches the API server, e.g. 203.0.113.7/32"
-  type        = string
-
-  validation {
-    condition     = var.admin_cidr != "0.0.0.0/0"
-    error_message = "admin_cidr must not open the API server to the internet, use $(curl -s ifconfig.me)/32."
-  }
 }
 
 # The rest comes from dev.tfvars or prod.tfvars

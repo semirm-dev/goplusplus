@@ -80,7 +80,7 @@ cd terraform
 echo 'terraform { backend "local" {} }' | tee backend_override.tf kms/backend_override.tf
 for env in dev prod; do
   terraform init -reconfigure -backend-config=path=$env.tfstate
-  terraform apply -var-file=$env.tfvars -var project=floci -var admin_cidr=$(curl -s ifconfig.me)/32 \
+  terraform apply -var-file=$env.tfvars -var project=floci \
     -target=google_compute_subnetwork.gke_subnet
 done
 ```
@@ -97,7 +97,7 @@ from S3 on:
 ```bash
 for env in dev prod; do
   terraform init -reconfigure -backend-config=path=$env.tfstate
-  terraform apply -var-file=$env.tfvars -var project=floci -var admin_cidr=$(curl -s ifconfig.me)/32 \
+  terraform apply -var-file=$env.tfvars -var project=floci \
     -target=google_container_node_pool.workers
 done
 gcloud auth login && gcloud auth application-default login   # a fresh shell, no floci overrides
@@ -109,10 +109,10 @@ for env in dev prod; do
   (cd kms && terraform init -reconfigure -backend-config=bucket=$project-tfstate -backend-config=prefix=kms \
     && terraform apply -var project_id=$project -var emulator=false)
   terraform init -reconfigure -backend-config=bucket=$project-tfstate -backend-config=prefix=platform
-  terraform apply -var-file=$env.tfvars -var project=$PROJECT -var emulator=false -var admin_cidr=$(curl -s ifconfig.me)/32
-  gcloud container clusters get-credentials platform --location $(terraform output -raw location) --project $project
+  terraform apply -var-file=$env.tfvars -var project=$PROJECT -var emulator=false
+  gcloud container clusters get-credentials platform --location $(terraform output -raw location) --project $project --dns-endpoint
   kubectl get nodes -o wide
-  terraform destroy -var-file=$env.tfvars -var project=$PROJECT -var emulator=false -var admin_cidr=$(curl -s ifconfig.me)/32
+  terraform destroy -var-file=$env.tfvars -var project=$PROJECT -var emulator=false
 done
 cd .. && docker compose down -v
 ```

@@ -18,7 +18,17 @@ resource "google_container_cluster" "primary" {
   datapath_provider = "ADVANCED_DATAPATH" # Dataplane V2
 
   release_channel {
-    channel = "REGULAR"
+    channel = var.env == "prod" ? "STABLE" : "REGULAR"
+  }
+
+  # Upgrades start only inside this window. GKE needs at least 48 hours of it every 32 days.
+  maintenance_policy {
+    recurring_window {
+      start_time = "2026-01-03T02:00:00Z"
+      end_time   = "2026-01-03T08:00:00Z"
+      # prod on quiet weekends, dev on weekdays, when people are around to notice breakage
+      recurrence = var.env == "prod" ? "FREQ=WEEKLY;BYDAY=SA,SU" : "FREQ=WEEKLY;BYDAY=TU,WE"
+    }
   }
 
   ip_allocation_policy {
@@ -28,14 +38,22 @@ resource "google_container_cluster" "primary" {
 
   private_cluster_config {
     enable_private_nodes    = true
-    enable_private_endpoint = false
+    enable_private_endpoint = true
     master_ipv4_cidr_block  = var.control_plane_cidr
   }
 
+  # kubectl goes through the DNS endpoint, and Google checks your IAM login on every request
+  control_plane_endpoints_config {
+    dns_endpoint_config {
+      allow_external_traffic = true
+    }
+  }
+
+  # The IP endpoint is private, only the nodes reach it
   master_authorized_networks_config {
     cidr_blocks {
-      cidr_block   = var.admin_cidr
-      display_name = "admin"
+      cidr_block   = var.nodes_cidr
+      display_name = "nodes"
     }
   }
 
@@ -81,6 +99,17 @@ resource "google_compute_firewall" "control_plane_webhooks" {
     protocol = "tcp"
     ports    = ["8080", "9443"]
   }
+}
+
+# GCP's default SSL policy still accepts TLS 1.0. The Gateway from Q2 uses this one instead.
+# floci-gcp answers 501 for SSL policies.
+resource "google_compute_ssl_policy" "tls12" {
+  count = var.emulator ? 0 : 1
+
+  name            = "${var.cluster_name}-tls12"
+  profile         = "MODERN"
+  min_tls_version = "TLS_1_2"
+  depends_on      = [google_project_service.apis]
 }
 
 output "location" {

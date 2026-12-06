@@ -22,5 +22,4 @@ kubectl delete pvc -A --all --timeout=10m
 
 (cd terraform && terraform init -reconfigure -input=false \
   -backend-config="bucket=${PROJECT}-${env}-tfstate" -backend-config=prefix=platform > /dev/null \
-  && terraform destroy -auto-approve -var-file="${env}.tfvars" -var "project=${PROJECT}" \
-    -var emulator=false -var "admin_cidr=$(curl -s ifconfig.me)/32")
+  && terraform destroy -auto-approve -var-file="${env}.tfvars" -var "project=${PROJECT}" -var emulator=false)

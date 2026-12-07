@@ -4,7 +4,7 @@ terraform {
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 6.0"
+      version = "~> 7.0"
     }
   }
 }
@@ -15,6 +15,8 @@ provider "google" {
   access_token = var.emulator ? "floci-local-dummy-token" : null
 
   cloud_resource_manager_custom_endpoint = var.emulator ? "http://localhost:4588/" : null
+  resource_manager_custom_endpoint       = var.emulator ? "http://localhost:4588/" : null
+  cloud_billing_custom_endpoint          = var.emulator ? "http://localhost:4588/" : null
   service_usage_custom_endpoint          = var.emulator ? "http://localhost:4588/" : null
   kms_custom_endpoint                    = var.emulator ? "http://localhost:4588/v1/" : null
 }

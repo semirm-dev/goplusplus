@@ -23,6 +23,21 @@ resource "aws_subnet" "private" {
   }
 }
 
+# Where the EKS control plane puts its network interfaces. Pods take their IPs from the private
+# subnets, so on their own they could use up the IPs a cluster upgrade needs.
+resource "aws_subnet" "control_plane" {
+  for_each = {
+    a = cidrsubnet(var.vpc_cidr, 8, 200) # 10.10.25.0/27 in dev
+    b = cidrsubnet(var.vpc_cidr, 8, 201) # 10.10.25.32/27
+  }
+
+  vpc_id            = aws_vpc.vpc.id
+  availability_zone = "${var.region}${each.key}"
+  cidr_block        = each.value
+
+  tags = { Name = "${var.cluster_name}-control-plane-${each.key}" }
+}
+
 # Only NAT gateways and public load balancers live here, never a node
 resource "aws_subnet" "public" {
   for_each = {
@@ -112,4 +127,79 @@ resource "aws_vpc_endpoint" "s3" {
   route_table_ids = [for table in aws_route_table.private : table.id]
 
   tags = { Name = "${var.cluster_name}-s3" }
+}
+
+# The default security group lets its members talk to each other. Emptied, so whatever
+# lands in it by accident can't talk to anything.
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.vpc.id
+}
+
+# Flow logs: who talked to whom, for when something looks wrong. S3 costs far less than CloudWatch for this.
+resource "aws_s3_bucket" "flow_logs" {
+  bucket_prefix = "${var.cluster_name}-flow-logs-"
+  force_destroy = !var.deletion_protection # true only when eks-down.sh tears the cluster down
+}
+
+resource "aws_s3_bucket_public_access_block" "flow_logs" {
+  bucket = aws_s3_bucket.flow_logs.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "flow_logs" {
+  bucket = aws_s3_bucket.flow_logs.id
+
+  rule {
+    id     = "expire"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = var.log_retention_days
+    }
+  }
+}
+
+# Only the flow logs service may write, and only for this account
+resource "aws_s3_bucket_policy" "flow_logs" {
+  bucket = aws_s3_bucket.flow_logs.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        Action    = "s3:PutObject"
+        Resource  = "${aws_s3_bucket.flow_logs.arn}/*"
+        Principal = { Service = "delivery.logs.amazonaws.com" }
+        Condition = { StringEquals = { "aws:SourceAccount" = aws_vpc.vpc.owner_id } }
+      },
+      {
+        Effect    = "Allow"
+        Action    = ["s3:GetBucketAcl", "s3:ListBucket"]
+        Resource  = aws_s3_bucket.flow_logs.arn
+        Principal = { Service = "delivery.logs.amazonaws.com" }
+        Condition = { StringEquals = { "aws:SourceAccount" = aws_vpc.vpc.owner_id } }
+      },
+    ]
+  })
+
+  depends_on = [aws_s3_bucket_public_access_block.flow_logs]
+}
+
+resource "aws_flow_log" "vpc" {
+  vpc_id                   = aws_vpc.vpc.id
+  traffic_type             = "ALL"
+  log_destination_type     = "s3"
+  log_destination          = aws_s3_bucket.flow_logs.arn
+  max_aggregation_interval = 600
+
+  tags = { Name = "${var.cluster_name}-vpc" }
+
+  depends_on = [aws_s3_bucket_policy.flow_logs]
 }

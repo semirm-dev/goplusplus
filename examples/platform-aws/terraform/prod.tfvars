@@ -5,3 +5,4 @@ vpc_cidr     = "10.20.0.0/19"
 zones              = ["a", "b"]
 instance_type      = "t3.large"
 max_nodes_per_zone = 2
+log_retention_days = 90

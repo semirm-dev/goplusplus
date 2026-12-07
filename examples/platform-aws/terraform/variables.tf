@@ -19,6 +19,12 @@ variable "admin_cidr" {
   }
 }
 
+variable "deletion_protection" {
+  description = "Stops terraform destroy from deleting the cluster and the flow logs bucket. eks-down.sh turns it off first."
+  type        = bool
+  default     = true
+}
+
 # The rest comes from dev.tfvars or prod.tfvars
 variable "cluster_name" {
   type = string
@@ -39,4 +45,9 @@ variable "instance_type" {
 
 variable "max_nodes_per_zone" {
   type = number
+}
+
+variable "log_retention_days" {
+  description = "How long the control plane logs and flow logs are kept"
+  type        = number
 }

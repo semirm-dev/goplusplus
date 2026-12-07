@@ -1,7 +1,7 @@
 # EKS would create this log group itself, without an end date, and leave it behind
 resource "aws_cloudwatch_log_group" "cluster" {
   name              = "/aws/eks/${var.cluster_name}/cluster"
-  retention_in_days = 7 # 90 or more for a cluster you keep
+  retention_in_days = var.log_retention_days
 }
 
 resource "aws_eks_cluster" "primary" {
@@ -12,7 +12,7 @@ resource "aws_eks_cluster" "primary" {
   # No aws-node and no kube-proxy: Cilium does both jobs, and it goes in before the first node
   bootstrap_self_managed_addons = false
 
-  deletion_protection       = false # true for a cluster you keep
+  deletion_protection       = var.deletion_protection
   enabled_cluster_log_types = ["api", "audit", "authenticator"]
 
   # Upgrade when standard support ends, instead of paying for extended support
@@ -27,7 +27,7 @@ resource "aws_eks_cluster" "primary" {
   }
 
   vpc_config {
-    subnet_ids              = [for subnet in aws_subnet.private : subnet.id]
+    subnet_ids              = [for subnet in aws_subnet.control_plane : subnet.id]
     endpoint_private_access = true # nodes reach the API server inside the VPC
     endpoint_public_access  = true
     public_access_cidrs     = [var.admin_cidr]

@@ -24,7 +24,9 @@ kubectl delete pvc -A --all --timeout=10m
 # The EBS driver deletes the disk a moment after its PVC
 until [ -z "$(kubectl get pv -o name)" ]; do sleep 5; done
 
+# deletion_protection blocks the destroy, so an apply turns it off first
+vars=(-var-file="${env}.tfvars" -var emulator=false -var "admin_cidr=$(curl -4 -fsS ifconfig.me)/32" -var deletion_protection=false)
 (cd terraform && terraform init -reconfigure -input=false -backend-config="bucket=${account}-tfstate" \
   -backend-config="key=${env}.tfstate" -backend-config=region=eu-central-1 > /dev/null \
-  && terraform destroy -auto-approve -var-file="${env}.tfvars" \
-    -var emulator=false -var "admin_cidr=$(curl -4 -fsS ifconfig.me)/32")
+  && terraform apply -auto-approve "${vars[@]}" \
+  && terraform destroy -auto-approve "${vars[@]}")

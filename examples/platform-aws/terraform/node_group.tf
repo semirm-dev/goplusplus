@@ -63,6 +63,11 @@ resource "aws_eks_node_group" "workers" {
     max_unavailable = 1
   }
 
+  # EKS replaces a node that stays NotReady, like GKE's auto_repair
+  node_repair_config {
+    enabled = true
+  }
+
   # The autoscaler owns desired_size after the first apply
   lifecycle {
     ignore_changes = [scaling_config[0].desired_size]

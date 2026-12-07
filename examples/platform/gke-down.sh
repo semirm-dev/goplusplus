@@ -20,6 +20,9 @@ kubectl -n argocd delete applications --all --timeout=10m --ignore-not-found
 kubectl delete gateway -A --all --timeout=10m --ignore-not-found 2> /dev/null || true
 kubectl delete pvc -A --all --timeout=10m
 
+# deletion_protection blocks the destroy, so an apply turns it off first
+vars=(-var-file="${env}.tfvars" -var "project=${PROJECT}" -var emulator=false -var deletion_protection=false)
 (cd terraform && terraform init -reconfigure -input=false \
   -backend-config="bucket=${PROJECT}-${env}-tfstate" -backend-config=prefix=platform > /dev/null \
-  && terraform destroy -auto-approve -var-file="${env}.tfvars" -var "project=${PROJECT}" -var emulator=false)
+  && terraform apply -auto-approve "${vars[@]}" \
+  && terraform destroy -auto-approve "${vars[@]}")

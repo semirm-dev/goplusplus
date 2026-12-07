@@ -59,6 +59,18 @@ resource "google_compute_router_nat" "nat" {
   region                             = var.region
   nat_ip_allocate_option             = "AUTO_ONLY"
   source_subnetwork_ip_ranges_to_nat = "ALL_SUBNETWORKS_ALL_IP_RANGES"
+
+  # A node gets more ports when it's busy, instead of a fixed 64
+  enable_dynamic_port_allocation      = true
+  enable_endpoint_independent_mapping = false # must be off with dynamic port allocation
+  min_ports_per_vm                    = 64
+  max_ports_per_vm                    = 4096
+
+  # Only the connections NAT had to drop, like when a node ran out of ports
+  log_config {
+    enable = true
+    filter = "ERRORS_ONLY"
+  }
 }
 
 # GCP already drops what no rule allows, but that implied rule logs nothing. This one does.

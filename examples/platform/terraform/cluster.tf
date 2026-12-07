@@ -13,7 +13,7 @@ resource "google_container_cluster" "primary" {
 
   # No initial_node_count and no node_config: GKE creates no default pool.
   # Nodes come only from google_container_node_pool.workers.
-  deletion_protection = false # true for a cluster you keep
+  deletion_protection = var.deletion_protection
 
   datapath_provider = "ADVANCED_DATAPATH" # Dataplane V2
 

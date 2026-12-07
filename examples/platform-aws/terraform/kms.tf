@@ -1,7 +1,7 @@
 resource "aws_kms_key" "eks_secrets" {
   description             = "${var.cluster_name} Kubernetes Secrets"
   enable_key_rotation     = true
-  deletion_window_in_days = 7 # the minimum; 30 for a cluster you keep
+  deletion_window_in_days = 30 # the longest you can still cancel a deletion
 }
 
 resource "aws_kms_alias" "eks_secrets" {

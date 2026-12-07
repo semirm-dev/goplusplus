@@ -1,9 +1,18 @@
+data "aws_eks_addon_version" "metrics_server" {
+  count = var.emulator ? 0 : 1
+
+  addon_name         = "metrics-server"
+  kubernetes_version = aws_eks_cluster.primary.version
+}
+
 # CPU numbers for the HPA
 resource "aws_eks_addon" "metrics_server" {
   count = var.emulator ? 0 : 1 # floci doesn't know this add-on, its cluster has one already
 
-  cluster_name = aws_eks_cluster.primary.name
-  addon_name   = "metrics-server"
+  cluster_name                = aws_eks_cluster.primary.name
+  addon_name                  = "metrics-server"
+  addon_version               = data.aws_eks_addon_version.metrics_server[0].version
+  resolve_conflicts_on_update = "OVERWRITE"
 
   depends_on = [aws_eks_node_group.workers]
 }

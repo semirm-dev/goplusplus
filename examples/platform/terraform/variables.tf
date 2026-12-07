@@ -19,6 +19,12 @@ variable "emulator" {
   default     = true
 }
 
+variable "deletion_protection" {
+  description = "Stops terraform destroy from deleting the cluster. gke-down.sh turns it off first."
+  type        = bool
+  default     = true
+}
+
 # The rest comes from dev.tfvars or prod.tfvars
 variable "env" {
   type = string

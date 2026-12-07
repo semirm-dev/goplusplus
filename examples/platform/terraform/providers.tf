@@ -18,6 +18,7 @@ provider "google" {
   container_custom_endpoint              = var.emulator ? "http://container.localhost:4588/" : null
   compute_custom_endpoint                = var.emulator ? "http://localhost:4588/compute/v1/" : null
   iam_custom_endpoint                    = var.emulator ? "http://localhost:4588/" : null
+  iam_beta_custom_endpoint               = var.emulator ? "http://localhost:4588/v1/" : null
   cloud_resource_manager_custom_endpoint = var.emulator ? "http://localhost:4588/" : null
   service_usage_custom_endpoint          = var.emulator ? "http://localhost:4588/" : null
   resource_manager_custom_endpoint       = var.emulator ? "http://localhost:4588/" : null

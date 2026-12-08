@@ -1,8 +1,8 @@
 resource "google_container_node_pool" "workers" {
   name           = "${var.cluster_name}-workers"
-  location       = var.location
+  location       = google_container_cluster.primary.location
   node_locations = var.node_zones
-  cluster        = google_container_cluster.primary.name
+  cluster        = google_container_cluster.primary.id
 
   # Per zone. Not node_count: that one fights the autoscaler on every apply
   initial_node_count = 1
@@ -30,6 +30,7 @@ resource "google_container_node_pool" "workers" {
     disk_type       = "pd-balanced"
     service_account = google_service_account.gke_nodes.email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]
+    tags            = ["${var.cluster_name}-nodes"]
 
     workload_metadata_config {
       mode = "GKE_METADATA"
@@ -40,4 +41,7 @@ resource "google_container_node_pool" "workers" {
       enable_integrity_monitoring = true
     }
   }
+
+  # Nodes pull images as soon as they start
+  depends_on = [google_project_iam_member.node_artifact_reader]
 }

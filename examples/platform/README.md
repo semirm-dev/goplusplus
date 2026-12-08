@@ -104,7 +104,7 @@ gcloud auth login && gcloud auth application-default login   # a fresh shell, no
 rm backend_override.tf kms/backend_override.tf
 for env in dev prod; do
   project=$PROJECT-$env
-  gcloud storage buckets create gs://$project-tfstate --project $project --location=europe-west3 --uniform-bucket-level-access
+  gcloud storage buckets create gs://$project-tfstate --project $project --location=europe-west3 --uniform-bucket-level-access --public-access-prevention
   gcloud storage buckets update gs://$project-tfstate --versioning
   (cd kms && terraform init -reconfigure -backend-config=bucket=$project-tfstate -backend-config=prefix=kms \
     && terraform apply -var project_id=$project -var emulator=false)

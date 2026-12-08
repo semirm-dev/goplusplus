@@ -11,9 +11,11 @@ resource "google_container_cluster" "primary" {
   network    = google_compute_network.vpc.id
   subnetwork = google_compute_subnetwork.gke_subnet.id
 
-  # No initial_node_count and no node_config: GKE creates no default pool.
+  # GKE won't create a cluster without nodes, so it gets a one-node default pool that Terraform deletes.
   # Nodes come only from google_container_node_pool.workers.
-  deletion_protection = var.deletion_protection
+  remove_default_node_pool = true
+  initial_node_count       = 1
+  deletion_protection      = var.deletion_protection
 
   datapath_provider = "ADVANCED_DATAPATH" # Dataplane V2
 
@@ -51,10 +53,7 @@ resource "google_container_cluster" "primary" {
 
   # The IP endpoint is private, only the nodes reach it
   master_authorized_networks_config {
-    cidr_blocks {
-      cidr_block   = var.nodes_cidr
-      display_name = "nodes"
-    }
+    gcp_public_cidrs_access_enabled = false # nor any Google Cloud IP, should the endpoint ever go public
   }
 
   workload_identity_config {
@@ -74,8 +73,8 @@ resource "google_container_cluster" "primary" {
     enable_components = ["SYSTEM_COMPONENTS", "WORKLOADS"]
   }
 
+  # No enable_components: listing them turns off the metrics GKE adds by default, like kube-state-metrics
   monitoring_config {
-    enable_components = ["SYSTEM_COMPONENTS"]
     managed_prometheus {
       enabled = true
     }
@@ -94,6 +93,7 @@ resource "google_compute_firewall" "control_plane_webhooks" {
   network       = google_compute_network.vpc.id
   direction     = "INGRESS"
   source_ranges = [var.nodes_cidr] # the control plane has its address there
+  target_tags   = ["${var.cluster_name}-nodes"]
 
   allow {
     protocol = "tcp"
